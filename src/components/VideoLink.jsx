@@ -2,31 +2,51 @@ import React, { useState } from 'react'
 import { Box, IconButton, Typography } from '@mui/material'
 import { Search } from '@mui/icons-material'
 
-// Handles all YouTube link formats:
-// https://www.youtube.com/watch?v=ID
-// https://youtu.be/ID
-// https://m.youtube.com/watch?v=ID
-// https://youtube.com/shorts/ID
-// https://youtube.com/embed/ID
+// YouTube video ID: 11 chars, alphanumeric + _ -
+const YT_ID_RE = /^[a-zA-Z0-9_-]{11}$/
+
+// Covers every known YouTube URL shape:
+//   youtube.com/watch?v=ID            standard (www / m / music)
+//   youtu.be/ID                       short link (may have ?si= or other params)
+//   youtube.com/shorts/ID             Shorts
+//   youtube.com/live/ID               live streams
+//   youtube.com/embed/ID              embed
+//   youtube.com/v/ID                  old embed
+//   youtube.com/e/ID                  legacy embed alias
+//   bare 11-char video ID             direct paste
 const extractVideoId = (input) => {
     const trimmed = input.trim()
+
+    // Bare ID — quick exit
+    if (YT_ID_RE.test(trimmed)) return trimmed
+
     try {
         const url = new URL(trimmed)
-        // youtu.be/ID or youtube.com/shorts/ID or youtube.com/embed/ID
-        if (
-            url.hostname === 'youtu.be' ||
-            url.pathname.startsWith('/shorts/') ||
-            url.pathname.startsWith('/embed/')
-        ) {
-            return url.pathname.split('/').filter(Boolean).pop()
+        const host = url.hostname.replace(/^(www\.|m\.|music\.)/, '')
+
+        if (host === 'youtu.be') {
+            // Path is /ID, params like ?si= are irrelevant
+            const id = url.pathname.slice(1).split('/')[0]
+            if (YT_ID_RE.test(id)) return id
         }
-        // youtube.com/watch?v=ID (desktop and mobile)
-        const v = url.searchParams.get('v')
-        if (v) return v
+
+        if (host === 'youtube.com') {
+            // ?v=ID — covers watch, music, any page that uses the v param
+            const v = url.searchParams.get('v')
+            if (v && YT_ID_RE.test(v)) return v
+
+            // Path-based: /shorts/ID  /live/ID  /embed/ID  /v/ID  /e/ID
+            const segments = url.pathname.split('/').filter(Boolean)
+            const PATH_PREFIXES = new Set(['shorts', 'live', 'embed', 'v', 'e'])
+            if (segments.length >= 2 && PATH_PREFIXES.has(segments[0])) {
+                const id = segments[1]
+                if (YT_ID_RE.test(id)) return id
+            }
+        }
     } catch {
-        // Not a full URL — treat as bare video ID
-        if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed
+        // Not a URL — already handled bare ID above
     }
+
     return null
 }
 
