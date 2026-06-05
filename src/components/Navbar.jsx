@@ -1,31 +1,34 @@
 import React from 'react'
-import { Box, Typography } from '@mui/material'
-
+import { AppBar, Toolbar, Typography, Box } from '@mui/material'
+import { YouTube } from '@mui/icons-material'
 
 const Navbar = () => {
     return (
-        <Box
-            p={4}
+        <AppBar
+            position='sticky'
+            elevation={0}
             sx={{
-                background: '#3e3e3e',
-                display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'center'
+                background: 'rgba(10,10,10,0.85)',
+                backdropFilter: 'blur(10px)',
+                borderBottom: '1px solid rgba(255,255,255,0.08)',
             }}
         >
-            <Typography
-                fontWeight='bold'
-                color='#fff'
-                sx={{
-                    typography: {
-                        xs: 'subtitle2',
-                        md: 'h4'
-                    }
-                }}
-            >
-                YOUTUBE VIDEO DOWNLOADER
-            </Typography>
-        </Box>
+            <Toolbar sx={{ minHeight: '56px !important', px: { xs: 2, sm: 3 } }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <YouTube sx={{ color: '#FF0000', fontSize: 32 }} />
+                    <Typography
+                        fontWeight='bold'
+                        sx={{
+                            fontSize: { xs: '1rem', sm: '1.2rem' },
+                            letterSpacing: 0.5,
+                            color: '#fff',
+                        }}
+                    >
+                        YT Downloader
+                    </Typography>
+                </Box>
+            </Toolbar>
+        </AppBar>
     )
 }
 

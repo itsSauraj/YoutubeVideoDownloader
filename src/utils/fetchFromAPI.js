@@ -1,17 +1,16 @@
 import axios from 'axios';
 
-const BASE_URL = 'https://ytstream-download-youtube-videos.p.rapidapi.com'
+const BASE_URL = 'https://ytstream-download-youtube-videos.p.rapidapi.com';
 
-const options = {
-    method: 'GET',
-    url: BASE_URL,
-    headers: {
-        'X-RapidAPI-Key': process.env.REACT_APP_RAPID_API_KEY,
-        'X-RapidAPI-Host': 'ytstream-download-youtube-videos.p.rapidapi.com'
-    }
+const headers = {
+    'X-RapidAPI-Key': process.env.REACT_APP_RAPID_API_KEY,
+    'X-RapidAPI-Host': 'ytstream-download-youtube-videos.p.rapidapi.com',
 };
 
-export const fetchFromAPI = async (url) => {
-    const { data } = await axios.get(`${BASE_URL}/dl?id=${url}`, options);
+export const fetchFromAPI = async (videoId) => {
+    const { data } = await axios.get(`${BASE_URL}/dl`, {
+        params: { id: videoId },
+        headers,
+    });
     return data;
-}
+};

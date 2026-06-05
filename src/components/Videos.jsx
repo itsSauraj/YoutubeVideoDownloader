@@ -1,12 +1,12 @@
 import React, { useState } from 'react'
 import { Box, Typography, Chip, Stack } from '@mui/material'
+import { Download } from '@mui/icons-material'
 
 const QUALITY_ORDER = ['2160p', '1440p', '1080p', '720p', '480p', '360p', '240p', '144p']
 
 const Videos = ({ videos }) => {
     const [selected, setSelected] = useState(null)
 
-    // Filter to unique quality labels, sorted best-first
     const sorted = [...videos]
         .filter((v) => v.qualityLabel && v.url)
         .sort((a, b) => {
@@ -15,57 +15,79 @@ const Videos = ({ videos }) => {
             return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi)
         })
 
-    const activeVideo = selected ?? sorted[0]
-
     if (!sorted.length) return null
 
+    const active = selected ?? sorted[0]
+
     return (
-        <Box sx={{ width: '100%', maxWidth: 680, mx: 'auto', px: 2, mt: 4 }}>
-            {/* Quality selector */}
-            <Stack direction='row' spacing={1} flexWrap='wrap' sx={{ mb: 2, justifyContent: 'center', gap: 1 }}>
-                {sorted.map((v) => (
-                    <Chip
-                        key={v.itag}
-                        label={v.qualityLabel}
-                        onClick={() => setSelected(v)}
-                        sx={{
-                            background: activeVideo?.itag === v.itag ? '#FF0000' : 'rgba(255,255,255,0.12)',
-                            color: '#fff',
-                            fontWeight: activeVideo?.itag === v.itag ? 'bold' : 'normal',
-                            border: activeVideo?.itag === v.itag ? '1px solid #FF0000' : '1px solid rgba(255,255,255,0.2)',
-                            cursor: 'pointer',
-                            '&:hover': { background: activeVideo?.itag === v.itag ? '#cc0000' : 'rgba(255,255,255,0.2)' },
-                        }}
-                    />
-                ))}
+        <Box sx={{ maxWidth: 700, mx: 'auto', px: 2 }}>
+            {/* Quality chips */}
+            <Stack
+                direction='row'
+                flexWrap='wrap'
+                sx={{ mb: 2, justifyContent: 'center', gap: 1 }}
+            >
+                {sorted.map((v) => {
+                    const isActive = active?.itag === v.itag
+                    return (
+                        <Chip
+                            key={v.itag}
+                            label={v.qualityLabel}
+                            onClick={() => setSelected(v)}
+                            sx={{
+                                background: isActive ? '#FF0000' : 'rgba(255,255,255,0.1)',
+                                color: '#fff',
+                                fontWeight: isActive ? 700 : 400,
+                                border: `1px solid ${isActive ? '#FF0000' : 'rgba(255,255,255,0.15)'}`,
+                                cursor: 'pointer',
+                                transition: 'all 0.15s',
+                                '&:hover': {
+                                    background: isActive ? '#cc0000' : 'rgba(255,255,255,0.18)',
+                                },
+                            }}
+                        />
+                    )
+                })}
             </Stack>
 
-            {/* Video player */}
+            {/* Player card */}
             <Box
                 sx={{
-                    background: 'rgba(0,0,0,0.5)',
-                    borderRadius: '12px',
+                    background: 'rgba(0,0,0,0.6)',
+                    backdropFilter: 'blur(12px)',
+                    borderRadius: '14px',
                     overflow: 'hidden',
-                    boxShadow: '0 8px 32px rgba(0,0,0,0.5)',
+                    border: '1px solid rgba(255,255,255,0.08)',
+                    boxShadow: '0 8px 40px rgba(0,0,0,0.6)',
                 }}
             >
                 <video
-                    key={activeVideo?.url}
+                    key={active?.url}
                     controls
-                    className='video'
-                    style={{ width: '100%', display: 'block', maxHeight: '400px' }}
+                    style={{ width: '100%', display: 'block', maxHeight: '420px', background: '#000' }}
                 >
-                    <source src={activeVideo?.url} type='video/mp4' />
+                    <source src={active?.url} type='video/mp4' />
                 </video>
-            </Box>
 
-            {/* Download hint */}
-            <Typography
-                variant='caption'
-                sx={{ color: '#ffffff66', display: 'block', textAlign: 'center', mt: 1.5 }}
-            >
-                Click the 3-dot menu on the video player, then tap <strong style={{ color: '#fff' }}>Download</strong>
-            </Typography>
+                {/* Download bar */}
+                <Box
+                    sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: 1,
+                        px: 2,
+                        py: 1.5,
+                        borderTop: '1px solid rgba(255,255,255,0.06)',
+                    }}
+                >
+                    <Download sx={{ color: 'rgba(255,255,255,0.4)', fontSize: 18 }} />
+                    <Typography variant='caption' sx={{ color: 'rgba(255,255,255,0.45)' }}>
+                        Click the <strong style={{ color: 'rgba(255,255,255,0.75)' }}>⋮</strong> menu on the player, then tap{' '}
+                        <strong style={{ color: 'rgba(255,255,255,0.75)' }}>Download</strong>
+                    </Typography>
+                </Box>
+            </Box>
         </Box>
     )
 }

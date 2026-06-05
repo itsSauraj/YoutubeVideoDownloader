@@ -17,81 +17,109 @@ const Home = () => {
         setVideos([])
         fetchFromAPI(videoId)
             .then((data) => setVideos(data.formats || []))
-            .catch(() => setError('Could not fetch video. Check the link and try again.'))
+            .catch(() => setError('Could not fetch video. Check the link or your API key.'))
             .finally(() => setIsLoading(false))
     }, [videoId])
+
+    const hasResults = !isLoading && !error && videos.length > 0
 
     return (
         <Box
             sx={{
-                minHeight: '100vh',
+                minHeight: 'calc(100vh - 56px)',
                 background: 'url(/background.jpg) no-repeat center center/cover',
                 display: 'flex',
-                justifyContent: 'flex-start',
-                alignItems: 'center',
                 flexDirection: 'column',
-                pt: '60px',
-                pb: '40px',
+                alignItems: 'center',
             }}
         >
-            {/* Header */}
-            <Box sx={{ textAlign: 'center', mb: 4 }}>
+            {/* Hero */}
+            <Box
+                sx={{
+                    width: '100%',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    pt: { xs: 6, sm: 10 },
+                    pb: hasResults ? 4 : { xs: 10, sm: 16 },
+                    transition: 'padding 0.3s ease',
+                }}
+            >
                 <Typography
-                    variant='h4'
-                    fontWeight='bold'
+                    variant='h3'
+                    fontWeight={800}
                     sx={{
                         color: '#fff',
-                        letterSpacing: 1,
-                        textShadow: '0 2px 12px rgba(0,0,0,0.6)',
-                        mb: 0.5,
+                        textAlign: 'center',
+                        fontSize: { xs: '1.8rem', sm: '2.5rem', md: '3rem' },
+                        textShadow: '0 2px 20px rgba(0,0,0,0.7)',
+                        mb: 1,
+                        lineHeight: 1.15,
                     }}
                 >
-                    YouTube Downloader
+                    Download Any YouTube Video
                 </Typography>
-                <Typography variant='body2' sx={{ color: '#ffffff99' }}>
-                    Paste any YouTube link to get download links
+                <Typography
+                    sx={{
+                        color: 'rgba(255,255,255,0.65)',
+                        mb: 4,
+                        fontSize: { xs: '0.9rem', sm: '1rem' },
+                        textAlign: 'center',
+                        px: 2,
+                    }}
+                >
+                    Paste a link — desktop, mobile, Shorts, or share URL
                 </Typography>
+                <VideoLink setVideoId={setVideoId} isLoading={isLoading} />
             </Box>
 
-            <VideoLink setVideoId={setVideoId} isLoading={isLoading} />
-
+            {/* Loading */}
             {isLoading && (
                 <Fade in>
-                    <Box sx={{ mt: 6, textAlign: 'center' }}>
-                        <CircularProgress sx={{ color: '#FF0000' }} />
-                        <Typography variant='body2' sx={{ color: '#ffffff99', mt: 2 }}>
-                            Fetching video formats...
+                    <Box sx={{ textAlign: 'center', py: 6 }}>
+                        <CircularProgress size={40} sx={{ color: '#FF0000' }} />
+                        <Typography variant='body2' sx={{ color: 'rgba(255,255,255,0.5)', mt: 2 }}>
+                            Fetching formats...
                         </Typography>
                     </Box>
                 </Fade>
             )}
 
+            {/* Error */}
             {error && (
                 <Fade in>
                     <Box
                         sx={{
-                            mt: 4,
+                            mx: 2,
                             px: 3,
                             py: 2,
-                            background: 'rgba(255,50,50,0.15)',
-                            border: '1px solid rgba(255,100,100,0.3)',
-                            borderRadius: '8px',
-                            maxWidth: 480,
+                            background: 'rgba(220,38,38,0.15)',
+                            border: '1px solid rgba(220,38,38,0.35)',
+                            borderRadius: '10px',
+                            maxWidth: 500,
                             textAlign: 'center',
                         }}
                     >
-                        <Typography color='#ff6b6b'>{error}</Typography>
+                        <Typography sx={{ color: '#fca5a5' }}>{error}</Typography>
                     </Box>
                 </Fade>
             )}
 
-            {!isLoading && !error && videos.length > 0 && (
+            {/* Results */}
+            {hasResults && (
                 <Fade in>
-                    <Box sx={{ width: '100%' }}>
+                    <Box sx={{ width: '100%', pb: 8 }}>
                         <Videos videos={videos} />
                     </Box>
                 </Fade>
             )}
+
+            {/* Footer */}
+            <Box sx={{ mt: 'auto', py: 3, textAlign: 'center' }}>
+                <Typography variant='caption' sx={{ color: 'rgba(255,255,255,0.3)' }}>
+                    For personal use only · Respect copyright
+                </Typography>
+            </Box>
         </Box>
     )
 }

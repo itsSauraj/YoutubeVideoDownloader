@@ -5,37 +5,35 @@
 }
 
 body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    background: #0f0f0f;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #0a0a0a;
+    -webkit-font-smoothing: antialiased;
 }
 
 .searchBar {
     flex: 1;
     min-width: 0;
-    padding: 14px 16px;
+    padding: 14px 18px;
     font-size: 15px;
     border: none;
     outline: none;
-    background: rgba(255, 255, 255, 0.95);
+    background: rgba(255, 255, 255, 0.97);
     color: #111;
+    font-family: inherit;
 }
 
 .searchBar::placeholder {
-    color: #999;
+    color: #aaa;
 }
 
 .searchBar:disabled {
     opacity: 0.6;
+    cursor: not-allowed;
 }
 
-.video {
-    width: 100%;
-    display: block;
-}
-
-@media (max-width: 600px) {
+@media (max-width: 480px) {
     .searchBar {
         font-size: 14px;
-        padding: 12px 12px;
+        padding: 12px 14px;
     }
 }
