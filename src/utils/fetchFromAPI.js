@@ -7,6 +7,7 @@ const headers = {
     'X-RapidAPI-Host': 'ytstream-download-youtube-videos.p.rapidapi.com',
 };
 
+// Returns full response: { status, id, title, formats, thumbnails, ... }
 export const fetchFromAPI = async (videoId) => {
     const { data } = await axios.get(`${BASE_URL}/dl`, {
         params: { id: videoId },

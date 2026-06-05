@@ -1,41 +1,21 @@
 import React, { useState } from 'react'
-import { Box, IconButton, Typography } from '@mui/material'
-import { Search } from '@mui/icons-material'
 
 // YouTube video ID: 11 chars, alphanumeric + _ -
 const YT_ID_RE = /^[a-zA-Z0-9_-]{11}$/
 
-// Covers every known YouTube URL shape:
-//   youtube.com/watch?v=ID            standard (www / m / music)
-//   youtu.be/ID                       short link (may have ?si= or other params)
-//   youtube.com/shorts/ID             Shorts
-//   youtube.com/live/ID               live streams
-//   youtube.com/embed/ID              embed
-//   youtube.com/v/ID                  old embed
-//   youtube.com/e/ID                  legacy embed alias
-//   bare 11-char video ID             direct paste
 const extractVideoId = (input) => {
     const trimmed = input.trim()
-
-    // Bare ID — quick exit
     if (YT_ID_RE.test(trimmed)) return trimmed
-
     try {
         const url = new URL(trimmed)
         const host = url.hostname.replace(/^(www\.|m\.|music\.)/, '')
-
         if (host === 'youtu.be') {
-            // Path is /ID, params like ?si= are irrelevant
             const id = url.pathname.slice(1).split('/')[0]
             if (YT_ID_RE.test(id)) return id
         }
-
         if (host === 'youtube.com') {
-            // ?v=ID — covers watch, music, any page that uses the v param
             const v = url.searchParams.get('v')
             if (v && YT_ID_RE.test(v)) return v
-
-            // Path-based: /shorts/ID  /live/ID  /embed/ID  /v/ID  /e/ID
             const segments = url.pathname.split('/').filter(Boolean)
             const PATH_PREFIXES = new Set(['shorts', 'live', 'embed', 'v', 'e'])
             if (segments.length >= 2 && PATH_PREFIXES.has(segments[0])) {
@@ -43,71 +23,89 @@ const extractVideoId = (input) => {
                 if (YT_ID_RE.test(id)) return id
             }
         }
-    } catch {
-        // Not a URL — already handled bare ID above
-    }
-
+    } catch { /* not a URL */ }
     return null
 }
 
-const VideoLink = ({ setVideoId, isLoading }) => {
-    const [searchTerm, setSearchTerm] = useState('')
+const VideoLink = ({ onFetch, isLoading }) => {
+    const [value, setValue] = useState('')
     const [error, setError] = useState('')
 
     const handleSubmit = (e) => {
         e.preventDefault()
         setError('')
-        const id = extractVideoId(searchTerm)
+        const id = extractVideoId(value)
         if (!id) {
-            setError('Paste a valid YouTube link or video ID')
+            setError('INVALID URL — PASTE A YOUTUBE LINK OR VIDEO ID')
             return
         }
-        setVideoId(id)
+        onFetch(id)
     }
 
     return (
-        <Box
-            component='form'
-            onSubmit={handleSubmit}
-            sx={{ width: '100%', maxWidth: 560, px: 2 }}
-        >
-            <Box
-                sx={{
-                    display: 'flex',
-                    borderRadius: '8px',
-                    overflow: 'hidden',
-                    boxShadow: '0 4px 24px rgba(0,0,0,0.4)',
-                }}
-            >
-                <input
-                    className='searchBar'
-                    placeholder='Paste YouTube link...'
-                    value={searchTerm}
-                    onChange={(e) => { setSearchTerm(e.target.value); setError('') }}
-                    disabled={isLoading}
-                    style={{ flex: 1 }}
-                />
-                <IconButton
-                    type='submit'
-                    disabled={isLoading}
-                    sx={{
-                        background: '#FF0000',
-                        borderRadius: '0',
-                        px: 2.5,
-                        color: 'white',
-                        '&:hover': { background: '#cc0000' },
-                        '&:disabled': { background: '#aa0000', color: '#ffffff88' },
-                    }}
-                >
-                    <Search />
-                </IconButton>
-            </Box>
+        <div className="w-full max-w-3xl mx-auto">
+            <form onSubmit={handleSubmit}>
+                <div className="glass-card rounded-lg p-1.5 flex flex-col sm:flex-row gap-1.5
+                                ring-1 ring-transparent focus-within:ring-primary/30
+                                transition-all duration-300 focus-within:shadow-[0_0_30px_rgba(221,183,255,0.1)]">
+                    <div className="relative flex-grow">
+                        <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2
+                                         text-primary pointer-events-none" style={{ fontSize: 20 }}>
+                            link
+                        </span>
+                        <input
+                            type="text"
+                            value={value}
+                            onChange={(e) => { setValue(e.target.value); setError('') }}
+                            disabled={isLoading}
+                            placeholder="PASTE YOUTUBE URL — ANY FORMAT..."
+                            className="w-full bg-surface-container-lowest border border-white/5 rounded
+                                       pl-11 pr-4 py-4 text-on-surface font-mono text-xs tracking-wide
+                                       placeholder:text-on-surface-variant/40 focus:outline-none
+                                       focus:border-primary/50 input-glow transition-all duration-200
+                                       disabled:opacity-50 disabled:cursor-not-allowed"
+                        />
+                    </div>
+                    <button
+                        type="submit"
+                        disabled={isLoading}
+                        className="flex items-center justify-center gap-2 bg-primary text-on-primary-container
+                                   font-mono text-xs font-bold px-8 py-4 rounded tracking-widest uppercase
+                                   transition-all duration-200 active:scale-95 hover:brightness-110
+                                   disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100
+                                   whitespace-nowrap group"
+                    >
+                        {isLoading ? (
+                            <>
+                                <span className="material-symbols-outlined animate-spin" style={{ fontSize: 18 }}>progress_activity</span>
+                                FETCHING...
+                            </>
+                        ) : (
+                            <>
+                                <span className="material-symbols-outlined group-hover:rotate-12 transition-transform duration-300"
+                                      style={{ fontSize: 18 }}>bolt</span>
+                                FETCH VIDEO
+                            </>
+                        )}
+                    </button>
+                </div>
+            </form>
+
             {error && (
-                <Typography variant='caption' color='#ff6b6b' sx={{ mt: 0.5, display: 'block', textAlign: 'center' }}>
-                    {error}
-                </Typography>
+                <p className="mt-2 text-center font-mono text-xs text-error/80 tracking-wider animate-fade-in">
+                    ⚠ {error}
+                </p>
             )}
-        </Box>
+
+            {/* Format hints */}
+            <div className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1">
+                {['youtube.com/watch?v=', 'youtu.be/', '/shorts/', '/live/'].map((hint) => (
+                    <span key={hint} className="font-mono text-[10px] text-on-surface-variant/30 tracking-wide">
+                        {hint}
+                    </span>
+                ))}
+            </div>
+        </div>
     )
 }
 
