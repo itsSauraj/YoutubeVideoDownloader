@@ -21,31 +21,19 @@
         overflow-x: hidden;
     }
 
-    /* Dot grid background */
-    body::before {
-        content: '';
-        position: fixed;
-        inset: 0;
-        background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
-        background-size: 24px 24px;
-        pointer-events: none;
-        z-index: 0;
-    }
-
-    /* Mouse-following spotlight overlay */
+    /* Tight mouse-following spotlight — canvas handles the dot grid */
     body::after {
         content: '';
         position: fixed;
         inset: 0;
         background: radial-gradient(
-            700px circle at var(--mouse-x) var(--mouse-y),
-            rgba(221, 183, 255, 0.09) 0%,
-            rgba(173, 198, 255, 0.04) 30%,
-            transparent 65%
+            180px circle at var(--mouse-x) var(--mouse-y),
+            rgba(221, 183, 255, 0.18) 0%,
+            rgba(221, 183, 255, 0.06) 45%,
+            transparent 75%
         );
         pointer-events: none;
-        z-index: 0;
-        transition: background 0.1s ease;
+        z-index: 1;
     }
 
     * {

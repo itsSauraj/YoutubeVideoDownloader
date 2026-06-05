@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { Navbar, Home } from './components'
+import DotGrid from './components/DotGrid'
 
 const App = () => {
     // Drive the spotlight via CSS custom properties — no re-renders
@@ -15,7 +16,8 @@ const App = () => {
 
     return (
         <BrowserRouter>
-            <div className="relative z-10 min-h-screen flex flex-col">
+            <DotGrid />
+            <div className="relative min-h-screen flex flex-col" style={{ zIndex: 2 }}>
                 <Navbar />
                 <Routes>
                     <Route path="/" element={<Home />} />
