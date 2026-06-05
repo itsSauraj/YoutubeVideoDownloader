@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react'
 const SPACING  = 24    // px between dots
 const BASE_R   = 0.9   // resting radius
 const PEAK_R   = 3.6   // radius at cursor centre
-const BASE_A   = 0.06  // resting alpha
+const BASE_A   = 0.18  // resting alpha
 const PEAK_A   = 0.60  // alpha at cursor centre
 const MAX_DIST = 220   // px — grow effect fades beyond this
 
