@@ -20,18 +20,39 @@ const formatBytes = (bytes) => {
     return `${Math.round(mb)} MB`
 }
 
-const Videos = ({ formats, title, videoId, thumbnail }) => {
-    const videoFormats = [...(formats || [])]
-        .filter((v) => v.qualityLabel && v.url)
-        .sort((a, b) => {
-            const ai = QUALITY_ORDER.indexOf(a.qualityLabel)
-            const bi = QUALITY_ORDER.indexOf(b.qualityLabel)
-            return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi)
-        })
+// Codec preference for browser playback: avc1 mp4 > any mp4 > webm > anything
+const codecScore = (fmt) => {
+    const m = fmt.mimeType ?? ''
+    if (m.includes('video/mp4') && m.includes('avc1')) return 0
+    if (m.includes('video/mp4')) return 1
+    if (m.includes('video/webm') && m.includes('vp9')) return 2
+    return 3
+}
 
-    const audioFormats = [...(formats || [])]
-        .filter((v) => !v.qualityLabel && v.mimeType?.includes('audio') && v.url)
-        .slice(0, 4)
+const Videos = ({ formats, adaptiveFormats, title, videoId, thumbnail }) => {
+    // Combine both arrays — adaptiveFormats has all high qualities
+    const all = [...(formats ?? []), ...(adaptiveFormats ?? [])]
+
+    // Video: one card per quality label, best codec wins
+    const videoMap = new Map()
+    all.filter((v) => v.qualityLabel && v.url).forEach((v) => {
+        const existing = videoMap.get(v.qualityLabel)
+        if (!existing || codecScore(v) < codecScore(existing)) videoMap.set(v.qualityLabel, v)
+    })
+    const videoFormats = [...videoMap.values()].sort((a, b) => {
+        const ai = QUALITY_ORDER.indexOf(a.qualityLabel)
+        const bi = QUALITY_ORDER.indexOf(b.qualityLabel)
+        return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi)
+    })
+
+    // Audio-only: dedupe by audioQuality, best bitrate wins
+    const audioMap = new Map()
+    all.filter((v) => !v.qualityLabel && v.mimeType?.includes('audio') && v.url).forEach((v) => {
+        const key = v.audioQuality ?? v.itag
+        const existing = audioMap.get(key)
+        if (!existing || (v.bitrate ?? 0) > (existing.bitrate ?? 0)) audioMap.set(key, v)
+    })
+    const audioFormats = [...audioMap.values()].slice(0, 4)
 
     const [active, setActive] = useState(null)
     useEffect(() => { setActive(videoFormats[0] ?? null) }, [formats]) // eslint-disable-line

@@ -20,7 +20,8 @@ const Home = () => {
             .finally(() => setLoading(false))
     }, [videoId])
 
-    const hasResults = !isLoading && !error && result?.formats?.length
+    const hasResults = !isLoading && !error &&
+        (result?.formats?.length || result?.adaptiveFormats?.length)
 
     // Best thumbnail from API thumbnails array, or YT CDN fallback
     const thumbnail = result?.thumbnails?.[result.thumbnails.length - 1]?.url
@@ -93,7 +94,8 @@ const Home = () => {
                     </div>
 
                     <Videos
-                        formats={result.formats}
+                        formats={result.formats ?? []}
+                        adaptiveFormats={result.adaptiveFormats ?? []}
                         title={result.title}
                         videoId={videoId}
                         thumbnail={thumbnail}
